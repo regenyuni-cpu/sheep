@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Is That a Sheep?</title>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+<canvas id="view"></canvas>
+<div class="lid" id="top"></div><div class="lid" id="bot"></div>
+<div id="hud" hidden>
+ <div id="cross"></div><div class="abs" id="wallet"></div><div class="abs" id="players" hidden></div><div class="abs" id="partyhud" hidden></div><div class="abs" id="dayclock"></div><div class="abs" id="task"></div><div class="abs" id="msg"></div>
+ <div class="abs" id="stam">Stamina<div class="bar"><i id="stamfill"></i></div></div>
+ <div class="abs" id="firebar" hidden><span id="firetext"></span><div class="bar"><i id="firefill"></i></div></div>
+ <button id="bagbtn" aria-label="Bag (press G)"><svg viewBox="0 0 64 64" width="48" height="48"><path d="M22 18C22 2 42 2 42 18" fill="none" stroke="#5a3a20" stroke-width="5"/><path d="M14 18h36q8 20 7 34q-1 10-12 10H19Q8 62 7 52q-1-14 7-34z" fill="#b9814a" stroke="#5a3a20" stroke-width="3"/><text x="32" y="50" text-anchor="middle" font-size="26" font-weight="bold" fill="#fff6df">G</text></svg></button><button id="use">USE (E)</button>
+ <button id="gear" aria-label="Settings">⚙</button>
+</div>
+<div class="abs" id="msgdrive" style="bottom:40px;left:16px;right:16px;text-align:center;pointer-events:none"></div>
+<button id="skip" hidden>Skip drive ⏭</button>
+<div id="you" hidden><b>You</b><div>"My hands are full..."</div><small>Press G or tap Bag to put something away.</small></div>
+<div id="talk" hidden><b>The Cat</b><div id="line"></div><div class="row"><button id="skiptut">Skip tutorial</button><button id="next" hidden>Next ▶</button></div></div>
+<div class="menu" id="title"><h1>Is that...<br>A Sheep?</h1><div class="row"><button id="start">▶ Play</button><button id="openhost">🎉 Host a Party</button><button id="openjoin">🔑 Join a Party</button><button id="opencust">👤 Customize</button><button id="openset">⚙ Settings</button></div></div>
+<div class="menu dim" id="settings" hidden><h2>Settings</h2>
+ <label>Graphics<select id="gfx"><option value="5">Pixelated</option><option value="2.4">Smooth</option><option value="1">Sharp</option></select></label>
+ <label>Volume<input id="vol" type="range" min="0" max="2" step="0.1" value="1"></label>
+ <label>Look speed<input id="sens" type="range" min="0.4" max="2" step="0.1" value="1"></label>
+ <button id="setcust">👤 Customize Farmer</button><p>WASD or arrows to walk. Shift to run. Drag to look. E or tap to use. G opens your bag.</p><button class="close">Done</button></div>
+<div class="menu dim" id="hostmenu" hidden><h2>Host a Party</h2>
+ <p>Create a password for your friends to join.</p>
+ <label style="justify-content:center;gap:8px;flex-direction:column"><span>Players (2–5)</span><div class="pills" id="sizePick"><button class="pill on" data-v="2">2</button><button class="pill" data-v="3">3</button><button class="pill" data-v="4">4</button><button class="pill" data-v="5">5</button></div></label>
+ <label>Password<input id="hostpw" type="password" maxlength="16" placeholder="Make a password"></label>
+ <div id="hosterr"></div>
+ <div class="row"><button id="hostgo">Start Party</button><button class="close">Cancel</button></div>
+</div>
+<div class="menu dim" id="joinmenu" hidden><h2>Join a Party</h2>
+ <p>Enter the host's party password to join.</p>
+ <label>Party code<input id="joincode" type="text" maxlength="6" placeholder="e.g. A7K3" style="text-transform:uppercase"></label>
+ <label>Password<input id="joinpw" type="password" maxlength="16" placeholder="Party password"></label>
+ <div id="joinerr"></div>
+ <div class="row"><button id="joingo">Join Party</button><button class="close">Cancel</button></div>
+</div>
+<div class="menu dim" id="customize" hidden><h2>Your Farmer</h2>
+ <canvas id="avprev" width="144" height="154"></canvas>
+ <label>Name<input id="pname" type="text" maxlength="16" placeholder="Farmer"></label>
+ <div class="pills" id="gendpick"><button class="pill" data-v="boy">Boy</button><button class="pill" data-v="girl">Girl</button><button class="pill" data-v="nb">Neutral</button></div>
+ <label style="justify-content:center;gap:8px;flex-direction:column"><span>Farmer hat</span><div class="pills" id="hatpick"><button class="pill" data-v="straw">Straw</button><button class="pill" data-v="cowboy">Cowboy</button><button class="pill" data-v="cap">Cap</button><button class="pill" data-v="beanie">Beanie</button><button class="pill" data-v="none">None</button></div></label>
+ <div class="swatches" id="hatcol" aria-label="Hat color"></div>
+ <label style="justify-content:center;gap:6px;flex-direction:column"><span>Shirt color</span><div class="swatches" id="shirtcol"></div></label>
+ <label style="justify-content:center;gap:6px;flex-direction:column"><span>Pants color</span><div class="swatches" id="pantscol"></div></label>
+ <button id="custdone">Save &amp; Done</button>
+</div>
+
+<div id="lobby" hidden>
+ <div id="lobbybar">
+  <div class="grp"><span id="lobbycode">Party</span><button id="copycode" hidden style="padding:2px 8px;font-size:15px">Copy</button><span id="lobbycount">1/2</span><span id="lobbywait">Waiting for players...</span></div>
+  <div class="grp"><button id="lobbycust">👤 Outfit</button><button id="lobbystart" hidden disabled>Start Game</button><button id="lobbyleave">Leave</button></div>
+ </div>
+ <canvas id="lobbycv" width="320" height="180"></canvas>
+ <div id="lobbyhint">WASD / Arrows or drag to move</div>
+</div>
+<div class="menu dim" id="bag" hidden><h2>🎒 Your bag</h2><div class="items" id="baglist"></div><button class="close">Close</button></div>
+<div class="menu dim" id="shop" hidden><h2>Farm stall</h2><p id="shopmoney"></p><div class="items" id="shoplist"></div><button class="close">Done</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
